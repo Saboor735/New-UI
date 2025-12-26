@@ -1,334 +1,40 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Leave a Review</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            position: relative;
-            overflow: hidden;
-        }
-        body::before {
-            content: '';
-            position: absolute;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
-            background-size: 50px 50px;
-            animation: moveBackground 20s linear infinite;
-        }
-        @keyframes moveBackground {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(50px, 50px); }
-        }
-        .container {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 24px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.2);
-            padding: 60px 40px;
-            max-width: 600px;
-            width: 100%;
-            text-align: center;
-            animation: fadeIn 0.6s ease-out;
-            position: relative;
-            z-index: 1;
-        }
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        h1 {
-            font-size: 2.5rem;
-            color: #1a202c;
-            margin-bottom: 20px;
-            font-weight: 700;
-            line-height: 1.2;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        p {
-            font-size: 1.1rem;
-            color: #4a5568;
-            line-height: 1.6;
-            margin-bottom: 30px;
-        }
-        textarea {
-            width: 100%;
-            min-height: 150px;
-            padding: 16px;
-            font-size: 1rem;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            font-family: inherit;
-            resize: vertical;
-            margin-bottom: 24px;
-            transition: all 0.3s ease;
-            background: white;
-        }
-        textarea:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-            transform: translateY(-2px);
-        }
-        .btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 16px 48px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            border-radius: 50px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
-        }
-        .btn:active {
-            transform: translateY(0);
-        }
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-        .screen {
-            display: none;
-        }
-        .screen.active {
-            display: block;
-        }
-        /* Roulette Styles */
-        .roulette-container {
-            position: relative;
-            margin: 40px auto;
-        }
-        .wheel {
-            width: 300px;
-            height: 300px;
-            border-radius: 50%;
-            border: 8px solid #1a202c;
-            position: relative;
-            margin: 0 auto;
-            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), inset 0 0 20px rgba(0, 0, 0, 0.1);
-        }
-        .segment {
-            position: absolute;
-            width: 50%;
-            height: 50%;
-            transform-origin: 100% 100%;
-            clip-path: polygon(0 0, 100% 0, 100% 100%);
-        }
-        .segment:nth-child(1) { 
-            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); 
-            transform: rotate(0deg) skewY(0deg); 
-        }
-        .segment:nth-child(2) { 
-            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%); 
-            transform: rotate(180deg) skewY(0deg); 
-        }
-        .wheel-center {
-            position: absolute;
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, #f7fafc 0%, #e2e8f0 100%);
-            border-radius: 50%;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            border: 4px solid #1a202c;
-            z-index: 10;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-        }
-        .pointer {
-            position: absolute;
-            top: -20px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 15px solid transparent;
-            border-right: 15px solid transparent;
-            border-top: 30px solid #1a202c;
-            z-index: 5;
-        }
-        .prize-labels {
-            margin-top: 30px;
-        }
-        .prize-label {
-            display: inline-block;
-            margin: 8px;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-        .result {
-            margin-top: 30px;
-            font-size: 1.8rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            min-height: 40px;
-            text-shadow: none;
-        }
-        .result.show {
-            animation: popIn 0.5s ease-out;
-        }
-        @keyframes popIn {
-            0% {
-                transform: scale(0);
-                opacity: 0;
-            }
-            50% {
-                transform: scale(1.1);
-            }
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-        @media (max-width: 600px) {
-            .container {
-                padding: 40px 30px;
-            }
-            h1 {
-                font-size: 2rem;
-            }
-            p {
-                font-size: 1rem;
-            }
-            .wheel {
-                width: 250px;
-                height: 250px;
-            }
-        }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Review Roulette</title>
+
+<!-- Link external CSS -->
+<link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-    <!-- Review Screen -->
-    <div class="container screen active" id="reviewScreen">
-        <h1>Share Your Thoughts</h1>
-        <p>We'd love to hear your feedback. Please leave your review below.</p>
-        
-        <textarea id="reviewText" placeholder="Write your review here..."></textarea>
-        
-        <button class="btn" onclick="submitReview()">Submit Review</button>
+
+<!-- Review Screen -->
+<div class="container active" id="reviewScreen">
+  <h1>Share Your Thoughts</h1>
+  <textarea id="reviewText" placeholder="Write your review..."></textarea>
+  <button class="btn" id="submitBtn">Submit Review</button>
+</div>
+
+<!-- Roulette Screen -->
+<div class="container" id="rouletteScreen">
+  <div class="back-btn" id="backBtn">←</div>
+  <h1 id="statusText">Spin the wheel</h1>
+
+  <div class="roulette-container">
+    <div class="pointer"></div>
+    <div class="wheel" id="wheel">
+      <div class="wheel-center"></div>
     </div>
+  </div>
 
-    <!-- Roulette Screen -->
-    <div class="container screen" id="rouletteScreen">
-        <h1>Spinning...</h1>
-        <p>Thank you for your review! Let's see your result.</p>
-        
-        <div class="roulette-container">
-            <div class="pointer"></div>
-            <div class="wheel" id="wheel">
-                <div class="segment"></div>
-                <div class="segment"></div>
-                <div class="wheel-center"></div>
-            </div>
-        </div>
+  <button class="btn" id="spinAgainBtn">Spin Again</button>
+</div>
 
-        <div class="result" id="result"></div>
-        
-        <button class="btn" onclick="spinAgain()" id="spinAgainBtn" style="display: none;">Spin Again</button>
-    </div>
+<!-- Link external JS -->
+<script src="script.js"></script>
 
-    <script>
-        let storedReview = '';
-        let hasSpun = false;
-
-        const prizes = ['WIN', 'LOSE'];
-
-        function submitReview() {
-            const textarea = document.getElementById('reviewText');
-            const reviewText = textarea.value.trim();
-            
-            if (reviewText === '') {
-                alert('Please write a review before submitting.');
-                return;
-            }
-            
-            // Store the review
-            storedReview = reviewText;
-            console.log('Review stored:', storedReview);
-            
-            // Switch to roulette screen
-            document.getElementById('reviewScreen').classList.remove('active');
-            document.getElementById('rouletteScreen').classList.add('active');
-            
-            // Auto-spin immediately
-            setTimeout(spinWheel, 500);
-        }
-
-        function spinWheel() {
-            if (hasSpun) {
-                return;
-            }
-
-            hasSpun = true;
-            document.getElementById('result').textContent = '';
-            document.getElementById('spinAgainBtn').style.display = 'none';
-
-            const wheel = document.getElementById('wheel');
-            const randomDegree = Math.floor(Math.random() * 360) + 1440; // At least 4 full rotations
-            
-            wheel.style.transform = `rotate(${randomDegree}deg)`;
-
-            setTimeout(() => {
-                const normalizedDegree = randomDegree % 360;
-                const prizeIndex = normalizedDegree < 180 ? 0 : 1;
-                
-                const resultElement = document.getElementById('result');
-                resultElement.textContent = `You ${prizes[prizeIndex]}!`;
-                resultElement.classList.add('show');
-                document.getElementById('spinAgainBtn').style.display = 'inline-block';
-                hasSpun = false;
-            }, 4000);
-        }
-
-        function spinAgain() {
-            const wheel = document.getElementById('wheel');
-            const resultElement = document.getElementById('result');
-            resultElement.classList.remove('show');
-            
-            wheel.style.transition = 'none';
-            wheel.style.transform = 'rotate(0deg)';
-            
-            setTimeout(() => {
-                wheel.style.transition = 'transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
-                spinWheel();
-            }, 50);
-        }
-    </script>
 </body>
 </html>
